@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JS Eva - AI</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="app">
+<header><h1>JS Eva ✨</h1><p>Music • Voice • Anime Video</p></header>
+<div class="top">
+<input id="email" placeholder="Gmail দিয়ে Login - jszakir21@gmail.com">
+<button onclick="login()">Login</button>
+<span id="left">Dine 6ta Free</span>
+</div>
+<div class="chats">
+<button onclick="newChat()">+ New Chat</button>
+<div id="chatList"></div>
+</div>
+<div id="messages"></div>
+<div class="tabs">
+<button onclick="setMode('chat')">💬 Chat</button>
+<button onclick="setMode('music')">🎵 Music</button>
+<button onclick="setMode('voice')">🎙️ Voice</button>
+<button onclick="setMode('video')">🎬 Video</button>
+<button onclick="showPay()">💰 Paid - Kom Dame</button>
+</div>
+<div id="payBox" style="display:none">
+<h3>💰 Payment - bKash / Nagad / Bank</h3>
+<select id="payMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="bank">Bank Account</option></select>
+<input id="trx" placeholder="TrxID / Transaction ID">
+<input id="sender" placeholder="Apnar Number / Account">
+<button onclick="payRequest()">Payment Request Pathan</button>
+<p id="payInfo"></p>
+</div>
+<div class="ask">
+<input id="q" placeholder="Ask Eva... Music / Voice / Anime Video">
+<button onclick="ask()">➤</button>
+</div>
+<div class="voice-box" id="voiceBox" style="display:none">
+<p>⚠️ Voice - Shudhu Onumoti Thakle!</p>
+<label><input type="checkbox" id="perm"> Ami onumoti dicchi - Amar Voice / Onumoti pawa Voice</label>
+<input id="voiceOwner" placeholder="Voice er Malik ke? - Nijer naam">
+</div>
+</div>
+<script src="app.js"></script>
+</body></html>
