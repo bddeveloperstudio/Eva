@@ -1,33 +1,25 @@
-// JS Eva - Server + AI - EKHANEI JUKTO! - Alada kore jukto korte hobe na!
-const express=require("express"); const path=require("path");
-const {firewall,getBlocked,getLogs,blockIP,unblockIP}=require("./firewall");
-const eva=require("./eva");
-const app=express(); const PORT=process.env.PORT||10000;
-app.use(express.json({limit:"100kb"})); app.use(firewall);
-// Frontend - HTML/CSS/JS - Ekhanei Serve hobe - Tai Alada Live lagbe na!
-app.use(express.static(path.join(__dirname)));
-const OWNER_EMAIL="jszakir21@gmail.com";
-let ADMIN_PASSWORD=process.env.ADMIN_PASSWORD||"Eva-Ostad-2027-Temp#7777";
-let ADMIN={freeLimitPerDay:6,paidPriceMonthly:499,apiPriceMonthly:999,paymentBkash:"",paymentNagad:"",paymentBankName:"",paymentBankAccount:"",paymentBankHolder:"",musicOn:true,voiceOn:true,videoOn:true};
-let users={}; let payments=[];
-function checkLimit(email){ let today=new Date().toISOString().slice(0,10); if(!users[email]) users[email]={countToday:0,date:today,isPaid:false}; if(users[email].date!==today){users[email].countToday=0;users[email].date=today;} if(users[email].isPaid) return true; if(users[email].countToday>=ADMIN.freeLimitPerDay) return false; users[email].countToday++; return true; }
-// REST API - Frontend ekhan thekei call korbe!
-app.get("/api/",(req,res)=>{res.json({name:"JS Eva",works:["Music","Voice","Anime Video"],free:"Dine 6ta",status:"Live"});});
-app.post("/api/admin-login",(req,res)=>{ let {email,password}=req.body; if(email!==OWNER_EMAIL) return res.json({error:"Dorja 1 Bondho!"}); if(password!==ADMIN_PASSWORD) return res.json({error:"Dorja 2 Bondho!"}); res.json({success:true,message:"Welcome Ostad!"}); });
-app.post("/api/admin-change-password",(req,res)=>{ let {email,oldPassword,newPassword}=req.body; if(email!==OWNER_EMAIL) return res.json({error:"Gmail Vul!"}); if(oldPassword!==ADMIN_PASSWORD) return res.json({error:"Purano Password Vul!"}); if(!newPassword||newPassword.length<8) return res.json({error:"Notun Password 8+!"}); ADMIN_PASSWORD=newPassword; res.json({success:true,message:"Password Bodle Geche!"}); });
-app.post("/api/login",(req,res)=>{ let {email}=req.body; if(!email) return res.json({error:"Email lagbe!"}); if(!users[email]) users[email]={countToday:0,date:new Date().toISOString().slice(0,10),isPaid:false}; res.json({success:true,email,leftToday:ADMIN.freeLimitPerDay-users[email].countToday,isPaid:users[email].isPaid}); });
-app.post("/api/music",(req,res)=>{ if(!ADMIN.musicOn) return res.json({error:"Music Off!"}); if(!checkLimit(req.body.email)) return res.json({error:"Ajker 6ta sesh!"}); res.json(eva.makeMusic(req.body.prompt||"Happy")); });
-app.post("/api/voice",(req,res)=>{ if(!ADMIN.voiceOn) return res.json({error:"Voice Off!"}); if(!checkLimit(req.body.email)) return res.json({error:"Ajker 6ta sesh!"}); res.json(eva.cloneVoice(req.body)); });
-app.post("/api/video",(req,res)=>{ if(!ADMIN.videoOn) return res.json({error:"Video Off!"}); if(!checkLimit(req.body.email)) return res.json({error:"Ajker 6ta sesh!"}); res.json(eva.makeVideo(req.body.prompt||"Anime Funny")); });
-app.post("/api/eva-ask",(req,res)=>{ if(!checkLimit(req.body.email)) return res.json({error:"Ajker 6ta sesh!"}); res.json(eva.askEva(req.body.question||"Hi")); });
-app.post("/api/chat-new",(req,res)=>{ res.json({chat:eva.newChat(req.body.email,req.body.title)}); });
-app.get("/api/chats",(req,res)=>{ res.json({chats:eva.getChats(req.query.email)}); });
-app.post("/api/payment-request",(req,res)=>{ let {email,method,trxId,senderNumber}=req.body; if(!email||!method||!trxId) return res.json({error:"Email + Method + TrxID lagbe!"}); let p={id:"PAY-"+Date.now(),email,method,trxId,amount:ADMIN.paidPriceMonthly,senderNumber:senderNumber||"",status:"pending",time:new Date().toISOString()}; payments.push(p); res.json({success:true,message:"Payment Request Geche! Admin Approve korle Paid!",payment:p}); });
-app.get("/api/payments",(req,res)=>{ res.json({payments}); });
-app.post("/api/payment-approve",(req,res)=>{ let p=payments.find(x=>x.id===req.body.payId); if(!p) return res.json({error:"Payment Pai Nai!"}); p.status="approved"; if(!users[p.email]) users[p.email]={countToday:0,date:new Date().toISOString().slice(0,10),isPaid:false}; users[p.email].isPaid=true; res.json({success:true,message:"Paid Active! Unlimited!"}); });
-app.get("/api/admin-settings",(req,res)=>{ res.json({settings:ADMIN}); });
-app.post("/api/admin-settings",(req,res)=>{ let s=req.body; if(s.paidPriceMonthly) ADMIN.paidPriceMonthly=s.paidPriceMonthly; if(s.apiPriceMonthly) ADMIN.apiPriceMonthly=s.apiPriceMonthly; if(s.paymentBkash!==undefined) ADMIN.paymentBkash=s.paymentBkash; if(s.paymentNagad!==undefined) ADMIN.paymentNagad=s.paymentNagad; if(s.paymentBankName!==undefined) ADMIN.paymentBankName=s.paymentBankName; if(s.paymentBankAccount!==undefined) ADMIN.paymentBankAccount=s.paymentBankAccount; if(s.paymentBankHolder!==undefined) ADMIN.paymentBankHolder=s.paymentBankHolder; if(s.freeLimitPerDay) ADMIN.freeLimitPerDay=s.freeLimitPerDay; res.json({success:true,settings:ADMIN}); });
-app.get("/api/admin-logs",(req,res)=>{ res.json({logs:getLogs(),blocked:getBlocked(),users,payments}); });
-// Frontend - Jekono rasta - index.html e jabe!
-app.get("*",(req,res)=>{ res.sendFile(path.join(__dirname,"index.html")); });
-app.listen(PORT,()=>console.log("JS Eva - Server + AI Jukto - Live on "+PORT));
+const express=require("express"); const cors=require("cors");
+const app=express(); app.use(cors()); app.use(express.json({limit:"10mb"}));
+const Eva=require("./eva");
+let settings={ paidPriceMonthly:499, apiPriceMonthly:999, freeLimitPerDay:6, paymentBkash:"01XXXXXXXXX", paymentNagad:"01XXXXXXXXX", paymentBankName:"Dutch Bangla Bank", paymentBankAccount:"1234567890", paymentBankHolder:"Zakir Hussain", musicOn:true, voiceOn:true, videoOn:true, adminEmail:"jszakir21@gmail.com", adminPass:"JsEva1234", aiDesign:{ bgColor:"#000000", textColor:"#ffffff", buttonColor:"#00ff88", buttonText:"#000000", askBoxColor:"#1e1e1e", topBar:"JS Eva", greeting:"Hello, Md!", chatBtn:"AI Voice", taskBtn:"Anime Video" } };
+let users=[], payments=[], logs=[], blockedIps=[];
+function addLog(m,i){ logs.push({time:new Date().toISOString(),msg:m,ip:i||""}); if(logs.length>500) logs=logs.slice(-500); }
+app.use((req,res,next)=>{ const ip=req.headers["x-forwarded-for"]||req.socket.remoteAddress||"unknown"; req.ipAddr=ip; if(blockedIps.includes(ip)) return res.status(403).json({success:false,error:"IP Blocked"}); next(); });
+app.get("/",(req,res)=>res.json({success:true,company:"JS SignalCraft",product:"JS Eva",status:"OK"}));
+app.post("/api/login",(req,res)=>{ const {email}=req.body||{}; if(!email) return res.json({success:false,error:"Gmail lagbe!"}); let u=users.find(x=>x.email===email); if(!u){ u={email,isPaid:false,freeUsed:0,lastDate:new Date().toDateString(),created:new Date().toISOString()}; users.push(u);} addLog("Login: "+email,req.ipAddr); res.json({success:true,user:u}); });
+app.get("/api/admin-settings",(req,res)=>res.json({success:true,settings}));
+app.get("/api/ai-design",(req,res)=>res.json({success:true,design:settings.aiDesign}));
+app.get("/api/chats",(req,res)=>res.json({success:true,chats:Eva.getChats(req.query.email||"guest")}));
+function checkFree(email){ let u=users.find(x=>x.email===email); if(!u) return {ok:true}; if(u.isPaid) return {ok:true}; const t=new Date().toDateString(); if(u.lastDate!==t){u.lastDate=t;u.freeUsed=0;} if(u.freeUsed>=settings.freeLimitPerDay) return {ok:false,error:"Free Limit Ses! Paid nen - "+settings.paidPriceMonthly+" Taka"}; u.freeUsed++; return {ok:true}; }
+app.post("/api/eva-ask",(req,res)=>{ const {email,question,history}=req.body||{}; if(!email||!question) return res.json({success:false,error:"Gmail + Proshno lagbe!"}); const f=checkFree(email); if(!f.ok) return res.json({success:false,error:f.error}); res.json(Eva.askEva(question,history)); });
+app.post("/api/music",(req,res)=>{ const {email,prompt}=req.body||{}; if(!settings.musicOn) return res.json({success:false,error:"Music OFF"}); const f=checkFree(email); if(!f.ok) return res.json({success:false,error:f.error}); res.json(Eva.makeMusic(prompt)); });
+app.post("/api/voice",(req,res)=>{ const {email}=req.body||{}; if(!settings.voiceOn) return res.json({success:false,error:"Voice OFF"}); const f=checkFree(email); if(!f.ok) return res.json({success:false,error:f.error}); res.json(Eva.cloneVoice(req.body||{})); });
+app.post("/api/video",(req,res)=>{ const {email,prompt}=req.body||{}; if(!settings.videoOn) return res.json({success:false,error:"Video OFF"}); const f=checkFree(email); if(!f.ok) return res.json({success:false,error:f.error}); res.json(Eva.makeVideo(prompt)); });
+app.post("/api/payment-request",(req,res)=>{ const {email,method,trxId,senderNumber}=req.body||{}; if(!email||!trxId) return res.json({success:false,error:"Gmail + TrxID lagbe!"}); payments.push({id:"pay_"+Date.now(),email,method:method||"bkash",trxId,senderNumber,status:"pending",time:new Date().toISOString()}); res.json({success:true,message:"Payment Request Gese! Admin Approve korle Paid hoben!"}); });
+app.post("/api/admin-login",(req,res)=>{ const {email,pass}=req.body||{}; if(email===settings.adminEmail&&pass===settings.adminPass) return res.json({success:true,token:"JS-SignalCraft-Admin-Token"}); res.json({success:false,error:"Gmail / Password vul!"}); });
+app.post("/api/admin-save-settings",(req,res)=>{ const {token,settings:s}=req.body||{}; if(token!=="JS-SignalCraft-Admin-Token") return res.json({success:false,error:"Token lagbe!"}); settings={...settings,...s}; res.json({success:true,settings}); });
+app.post("/api/admin-change-pass",(req,res)=>{ const {token,oldPass,newPass}=req.body||{}; if(token!=="JS-SignalCraft-Admin-Token") return res.json({success:false,error:"Token lagbe!"}); if(oldPass!==settings.adminPass) return res.json({success:false,error:"Purano vul!"}); if(!newPass||newPass.length<8) return res.json({success:false,error:"8+ hote hobe!"}); settings.adminPass=newPass; res.json({success:true,message:"Password Bodlano Hoise!"}); });
+app.post("/api/admin-data",(req,res)=>{ const {token}=req.body||{}; if(token!=="JS-SignalCraft-Admin-Token") return res.json({success:false,error:"Token lagbe!"}); res.json({success:true,users,payments,logs,blockedIps,settings}); });
+app.post("/api/admin-payment-action",(req,res)=>{ const {token,payId,action}=req.body||{}; if(token!=="JS-SignalCraft-Admin-Token") return res.json({success:false,error:"Token lagbe!"}); let p=payments.find(x=>x.id===payId); if(!p) return res.json({success:false,error:"Pai nai!"}); p.status=action==="approve"?"approved":"rejected"; if(action==="approve"){ let u=users.find(x=>x.email===p.email); if(u) u.isPaid=true; } res.json({success:true,message:"Payment "+action+" hoise!"}); });
+app.post("/api/admin-block-ip",(req,res)=>{ const {token,ip,action}=req.body||{}; if(token!=="JS-SignalCraft-Admin-Token") return res.json({success:false,error:"Token lagbe!"}); if(action==="block"){ if(!blockedIps.includes(ip)) blockedIps.push(ip); } else blockedIps=blockedIps.filter(x=>x!==ip); res.json({success:true,blockedIps}); });
+const PORT=process.env.PORT||3000; app.listen(PORT,()=>console.log("JS SignalCraft Server - "+PORT));
