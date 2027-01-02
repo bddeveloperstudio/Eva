@@ -1,105 +1,25 @@
-// JS Eva - Website JS - v4 FIXED
-// Repo: Eva AI Website Repo
-// File: app.js - index.html er sathe thakbe!
-
-const API = "https://js-signalcraft-server.onrender.com";
-let mode = "chat";
-let email = "";
-let chatId = "";
-
-function setMode(m){
-  mode = m;
-  let vb = document.getElementById("voiceBox");
-  if(vb) vb.style.display = (m === "voice") ? "block" : "none";
-  alert("Mode: " + m);
-}
-
-function showPay(){
-  let b = document.getElementById("payBox");
-  if(!b) return;
-  if(b.style.display === "none") b.style.display = "block";
-  else b.style.display = "none";
-  loadPayInfo();
-}
-
-async function loadPayInfo(){
-  try{
-    let s = await (await fetch(API + "/api/admin-settings")).json();
-    let st = s.settings || {};
-    document.getElementById("payInfo").innerText =
-      "Paid: " + (st.paidPriceMonthly || 499) + " Taka / Month - Unlimited!\n" +
-      "bKash: " + (st.paymentBkash || "Admin bosabe") + "\n" +
-      "Nagad: " + (st.paymentNagad || "Admin bosabe") + "\n" +
-      "Bank: " + (st.paymentBankName || "") + " - " + (st.paymentBankAccount || "") + " - " + (st.paymentBankHolder || "");
-  }catch(e){ document.getElementById("payInfo").innerText = "Payment Info load hocche na!"; }
-}
-
-async function login(){
-  email = document.getElementById("email").value.trim();
-  if(!email){ alert("Email din!"); return; }
-  try{
-    let r = await fetch(API + "/api/login", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ email: email }) });
-    let d = await r.json();
-    if(d.success){
-      document.getElementById("left").innerText = "Baki: " + d.leftToday + " ta - Paid: " + (d.isPaid ? "Yes Unlimited" : "No");
-      loadChats();
-    } else {
-      alert(d.error || "Login Vul!");
-    }
-  }catch(e){ alert("Server er sathe connect hocche na! - " + e.message); }
-}
-
-async function newChat(){
-  if(!email){ alert("Age Login!"); return; }
-  let r = await fetch(API + "/api/chat-new", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ email: email, title: "New Chat" }) });
-  let d = await r.json();
-  if(d.chat){ chatId = d.chat.id; loadChats(); }
-}
-
-async function loadChats(){
-  if(!email) return;
-  try{
-    let r = await fetch(API + "/api/chats?email=" + encodeURIComponent(email));
-    let d = await r.json();
-    let list = d.chats || [];
-    document.getElementById("chatList").innerHTML = list.map(function(c){
-      return "<div onclick=\"selectChat('" + c.id + "')\">💬 " + c.title + "</div>";
-    }).join("");
-  }catch(e){ console.log("Chat load vul - " + e.message); }
-}
-
-function selectChat(id){
-  chatId = id;
-  document.getElementById("messages").innerText = "Chat: " + id + " - Ekhon proshno koren!";
-}
-
+const API="https://js-signalcraft-server.onrender.com";
+let mode="voice"; let email=localStorage.getItem("EVA_EMAIL")||""; let history=JSON.parse(localStorage.getItem("EVA_HISTORY")||"[]"); let recordedAudio=null;
+async function loadDesign(){ try{ let d=await (await fetch(API+"/api/ai-design")).json(); if(d.design){ document.body.style.background=d.design.bgColor; document.body.style.color=d.design.textColor; let g=document.getElementById("greeting"); if(g) g.innerText=d.design.greeting; } }catch(e){} }
+loadDesign();
+function setMode(m){ mode=m; document.getElementById("tabVoice").className=m==="voice"?"active":""; document.getElementById("tabVideo").className=m==="video"?"active":""; document.getElementById("voiceBox").style.display=m==="voice"?"block":"none"; document.getElementById("videoBox").style.display=m==="video"?"block":"none"; }
+function newChat(){ history=[]; localStorage.setItem("EVA_HISTORY","[]"); document.getElementById("messages").innerHTML=""; document.getElementById("home").style.display="block"; }
+function showPay(){ let b=document.getElementById("payBox"); b.style.display=b.style.display==="none"?"block":"none"; if(b.style.display==="block") loadPayInfo(); }
+async function loadPayInfo(){ try{ let s=await (await fetch(API+"/api/admin-settings")).json(); document.getElementById("payInfo").innerText="JS SignalCraft - Paid: "+s.settings.paidPriceMonthly+" Taka\nbKash: "+s.settings.paymentBkash+" | Nagad: "+s.settings.paymentNagad+" | Bank: "+s.settings.paymentBankName+" - "+s.settings.paymentBankAccount; }catch(e){} }
+function quick(t){ document.getElementById("q").value=t; ask(); }
+async function startRecord(){ try{ let stream=await navigator.mediaDevices.getUserMedia({audio:true}); let rec=new MediaRecorder(stream); let chunks=[]; rec.ondataavailable=e=>chunks.push(e.data); rec.onstop=()=>{ recordedAudio=new Blob(chunks,{type:"audio/webm"}); document.getElementById("recordStatus").innerText="✅ Record Hoise! Ekhon Ask Eva te chapun!"; }; rec.start(); document.getElementById("recordStatus").innerText="🔴 Record Cholteche... Abar chapun - Bondho korte"; document.getElementById("recordStatus").onclick=()=>rec.stop(); }catch(e){ alert("Mic cholbe na! Likhe gan din!"); } }
 async function ask(){
-  let q = document.getElementById("q").value.trim();
-  if(!q || !email){ alert("Login + Proshno lagbe!"); return; }
-  document.getElementById("messages").innerText += "\n\n👤 You: " + q + "\n⏳ Eva likhtese...";
-  let url = API + "/api/eva-ask";
-  let body = { email: email, question: q, chatId: chatId };
-  if(mode === "music"){ url = API + "/api/music"; body = { email: email, prompt: q }; }
-  if(mode === "video"){ url = API + "/api/video"; body = { email: email, prompt: q }; }
-  if(mode === "voice"){
-    url = API + "/api/voice";
-    body = { email: email, voiceOwner: document.getElementById("voiceOwner").value, hasPermission: document.getElementById("perm").checked, textToSpeak: q };
-  }
-  try{
-    let r = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(body) });
-    let d = await r.json();
-    document.getElementById("messages").innerText += "\n\n✨ Eva: " + JSON.stringify(d, null, 2);
-    document.getElementById("q").value = "";
-  }catch(e){ document.getElementById("messages").innerText += "\n\n❌ Server vul! - " + e.message; }
+  let q=document.getElementById("q").value.trim(); let lyrics=document.getElementById("lyrics").value.trim(); let script=document.getElementById("script").value.trim(); let text=q||lyrics||script;
+  if(!text&&!recordedAudio){ alert("Gan / Script / Proshno likhen!"); return; }
+  if(!email){ email=prompt("Gmail din:")||""; if(!email) return; localStorage.setItem("EVA_EMAIL",email); await fetch(API+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})}); }
+  document.getElementById("home").style.display="none";
+  let box=document.getElementById("messages"); box.innerHTML+="<div class='msg user'>"+(text||"🎤 Record Gan")+"</div><div class='msg eva' id='tmp'>JS Eva banacche...</div>"; document.getElementById("q").value="";
+  let inst=[]; if(document.getElementById("insHarmonium").checked) inst.push("Harmonium"); if(document.getElementById("insTabla").checked) inst.push("Tabla"); if(document.getElementById("insFlute").checked) inst.push("Flute"); if(document.getElementById("insGuitar").checked) inst.push("Guitar"); if(document.getElementById("insDaf").checked) inst.push("Daf"); if(document.getElementById("insPiano").checked) inst.push("Piano");
+  if(mode==="voice"&&!document.getElementById("myOwn").checked&&lyrics){ document.getElementById("tmp").innerText="⚠️ Tick din - 'Eta Amar Nijer Gan' - Taholei banabo!"; document.getElementById("tmp").id=""; return; }
+  if(mode==="video"&&!document.getElementById("myOwnVideo").checked&&script){ document.getElementById("tmp").innerText="⚠️ Tick din - 'Eta Amar Nijer Script' - Taholei banabo!"; document.getElementById("tmp").id=""; return; }
+  let url=API+"/api/eva-ask"; let body={email,question:text,history};
+  if(mode==="voice"){ url=API+"/api/voice"; body={email,voiceOwner:"Ami",hasPermission:true,textToSpeak:text||"Gan",lyrics:text,instruments:inst,hasRecording:!!recordedAudio,myOwn:true}; }
+  if(mode==="video"){ url=API+"/api/video"; body={email,prompt:text,script:text,myOwn:true}; }
+  try{ let r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}); let d=await r.json(); let ans=""; if(d.answer) ans=d.answer; else if(d.music) ans="🎵 Music Banano Hoise!\nTitle: "+d.music.title+"\nInstruments: "+d.music.instruments.join(", ")+"\n"+d.music.note; else if(d.video) ans="🎬 Anime Video Banano Hoise!\nStyle: "+d.style+"\nScenes: "+(d.scenes||"Script moto")+"\n"+d.video; else if(d.text) ans="🎙️ Voice: "+d.text+"\nInstruments: "+inst.join(", "); else if(d.error) ans="⚠️ "+d.error; else ans=JSON.stringify(d); document.getElementById("tmp").innerText=ans; document.getElementById("tmp").id=""; history.push({role:"user",text:text}); history.push({role:"eva",text:ans}); localStorage.setItem("EVA_HISTORY",JSON.stringify(history)); }catch(e){ document.getElementById("tmp").innerText="Server connect hocche na!"; document.getElementById("tmp").id=""; }
 }
-
-async function payRequest(){
-  let method = document.getElementById("payMethod").value;
-  let trxId = document.getElementById("trx").value.trim();
-  let senderNumber = document.getElementById("sender").value.trim();
-  if(!email){ alert("Age Login!"); return; }
-  if(!trxId){ alert("TrxID din!"); return; }
-  let r = await fetch(API + "/api/payment-request", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ email: email, method: method, trxId: trxId, senderNumber: senderNumber }) });
-  let d = await r.json();
-  alert(d.success ? d.message : d.error);
-}
+async function payRequest(){ let trxId=document.getElementById("trx").value.trim(); let senderNumber=document.getElementById("sender").value.trim(); let method=document.getElementById("payMethod").value; if(!trxId){ alert("TrxID din!"); return; } let r=await fetch(API+"/api/payment-request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,method,trxId,senderNumber})}); let d=await r.json(); alert(d.success?d.message:d.error); }
