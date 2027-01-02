@@ -1,13 +1,24 @@
-*{box-sizing:border-box} body{margin:0;background:#000;color:#fff;font-family:Arial}
-.app{max-width:700px;margin:auto;padding:15px}
-header{text-align:center} header h1{color:#00ff88;margin:5px}
-.top{display:flex;gap:8px;flex-wrap:wrap} .top input{flex:1;padding:12px;background:#111;color:#fff;border:1px solid #333;border-radius:10px}
-button{padding:12px 16px;background:#00ff88;color:#000;font-weight:bold;border:none;border-radius:10px;cursor:pointer}
-.chats{margin:10px 0;background:#111;padding:10px;border-radius:10px}
-#messages{min-height:300px;background:#111;padding:15px;border-radius:10px;margin:10px 0;white-space:pre-wrap}
-.tabs{display:flex;gap:6px;flex-wrap:wrap} .tabs button{background:#222;color:#fff}
-.ask{display:flex;gap:8px;margin-top:10px} .ask input{flex:1;padding:14px;background:#111;color:#fff;border:1px solid #333;border-radius:12px}
-#payBox{background:#111;padding:15px;border-radius:10px;margin:10px 0}
-#payBox input,#payBox select{width:100%;padding:12px;margin:6px 0;background:#222;color:#fff;border:1px solid #444;border-radius:8px}
-.voice-box{background:#1a1a00;padding:10px;border-radius:10px;margin:10px 0}
-.voice-box input{padding:10px;width:100%;margin:5px 0;background:#222;color:#fff;border:1px solid #444;border-radius:8px}
+*{box-sizing:border-box} body{margin:0;background:#000;color:#fff;font-family:Arial;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-size:18px}
+.top .center{font-weight:bold} .top .center span{font-size:11px;color:#00ff88;display:block}
+.home{flex:1;padding:20px} .home h1{font-size:32px} .sub{color:#aaa;font-size:13px}
+.suggest div{padding:14px;background:#111;border-radius:12px;margin:8px 0;cursor:pointer}
+#messages{flex:1;padding:20px;overflow-y:auto}
+.msg{padding:12px 16px;margin:8px 0;border-radius:18px;max-width:88%;line-height:1.6;white-space:pre-wrap}
+.msg.user{background:#1a1a1a;margin-left:auto} .msg.eva{background:#111;margin-right:auto}
+.bottom{padding:10px 16px 20px;background:#000}
+.tabs{display:flex;justify-content:center;gap:5px;background:#222;width:300px;margin:0 auto 10px;border-radius:30px;padding:4px}
+.tabs button{border:none;background:transparent;color:#aaa;padding:10px 16px;border-radius:25px;cursor:pointer}
+.tabs button.active{background:#444;color:#fff}
+.toolbox{background:#111;padding:12px;border-radius:12px;margin-bottom:10px}
+.toolbox label{font-size:13px;display:block;margin:6px 0}
+.toolbox textarea{width:100%;height:80px;background:#222;color:#fff;border:1px solid #444;border-radius:8px;padding:10px}
+.toolbox button{width:100%;padding:10px;background:#222;color:#fff;border:1px solid #444;border-radius:8px;cursor:pointer}
+.inst label{display:inline-block;margin:4px 10px 4px 0}
+.askbox{display:flex;align-items:center;gap:12px;background:#1e1e1e;padding:15px 18px;border-radius:30px}
+.askbox input{flex:1;background:transparent;border:none;color:#fff;font-size:16px;outline:none}
+.askbox span{cursor:pointer}
+#payBox{background:#111;padding:12px;border-radius:12px;margin-top:10px}
+#payBox input,#payBox select{width:100%;padding:10px;margin:5px 0;background:#222;color:#fff;border:1px solid #444;border-radius:8px}
+#payBox button{width:100%;padding:10px;background:#00ff88;border:none;border-radius:8px;font-weight:bold}
+.small{text-align:center;color:#666;font-size:11px}
