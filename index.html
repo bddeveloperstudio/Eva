@@ -1,42 +1,10 @@
-<!DOCTYPE html>
-<html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JS Eva - AI</title><link rel="stylesheet" href="style.css"></head>
-<body>
-<div class="app">
-<header><h1>JS Eva ✨</h1><p>Music • Voice • Anime Video</p></header>
-<div class="top">
-<input id="email" placeholder="Gmail দিয়ে Login - jszakir21@gmail.com">
-<button onclick="login()">Login</button>
-<span id="left">Dine 6ta Free</span>
-</div>
-<div class="chats">
-<button onclick="newChat()">+ New Chat</button>
-<div id="chatList"></div>
-</div>
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JS Eva - JS SignalCraft</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="top"><div onclick="newChat()">☰</div><div class="center">JS Eva <span>by JS SignalCraft</span></div><div>👤</div></div>
+<div id="home" class="home"><h1 id="greeting">Hello, Md!</h1><p class="sub">Nijer Gan - Nijer Video - Copy Na!</p><div class="suggest"><div onclick="quick('Amar jonno ekta Gazal Music banaw - Harmonium + Tabla + Flute diye')">🎵 Gazal Music - Harmonium + Tabla</div><div onclick="quick('Amar Voice e ekta kotha bolo')">🎙️ Amar Voice e Kotha Bolo</div><div onclick="quick('Ekta Anime Funny Video banaw')">🎬 Anime Funny Video</div></div></div>
 <div id="messages"></div>
-<div class="tabs">
-<button onclick="setMode('chat')">💬 Chat</button>
-<button onclick="setMode('music')">🎵 Music</button>
-<button onclick="setMode('voice')">🎙️ Voice</button>
-<button onclick="setMode('video')">🎬 Video</button>
-<button onclick="showPay()">💰 Paid - Kom Dame</button>
-</div>
-<div id="payBox" style="display:none">
-<h3>💰 Payment - bKash / Nagad / Bank</h3>
-<select id="payMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="bank">Bank Account</option></select>
-<input id="trx" placeholder="TrxID / Transaction ID">
-<input id="sender" placeholder="Apnar Number / Account">
-<button onclick="payRequest()">Payment Request Pathan</button>
-<p id="payInfo"></p>
-</div>
-<div class="ask">
-<input id="q" placeholder="Ask Eva... Music / Voice / Anime Video">
-<button onclick="ask()">➤</button>
-</div>
-<div class="voice-box" id="voiceBox" style="display:none">
-<p>⚠️ Voice - Shudhu Onumoti Thakle!</p>
-<label><input type="checkbox" id="perm"> Ami onumoti dicchi - Amar Voice / Onumoti pawa Voice</label>
-<input id="voiceOwner" placeholder="Voice er Malik ke? - Nijer naam">
-</div>
-</div>
-<script src="app.js"></script>
-</body></html>
+<div class="bottom"><div class="tabs"><button id="tabVoice" class="active" onclick="setMode('voice')">🎙️ AI Voice</button><button id="tabVideo" onclick="setMode('video')">🎬 Anime Video</button></div>
+<div id="voiceBox" class="toolbox"><label>🎤 গান লিখুন / রেকর্ড করুন</label><textarea id="lyrics" placeholder="Ekhan e Gan Likhen..."></textarea><button onclick="startRecord()">🔴 Record Korun</button><p id="recordStatus">Record hoyni</p><div class="inst"><label><input type="checkbox" checked id="insHarmonium"> Harmonium</label><label><input type="checkbox" checked id="insTabla"> Tabla</label><label><input type="checkbox" checked id="insFlute"> Flute</label><label><input type="checkbox" id="insGuitar"> Guitar</label><label><input type="checkbox" id="insDaf"> Daf</label><label><input type="checkbox" id="insPiano"> Piano</label></div><label><input type="checkbox" id="myOwn"> ✅ Eta Amar Nijer Gan</label></div>
+<div id="videoBox" class="toolbox" style="display:none"><label>🎬 Script Likhen</label><textarea id="script" placeholder="Scene 1: Grame ekta chele... Scene 2: Mosjid..."></textarea><label><input type="checkbox" id="myOwnVideo"> ✅ Eta Amar Nijer Script</label></div>
+<div class="askbox"><span onclick="showPay()">＋</span><input id="q" placeholder="Ask Eva - Gan / Voice / Video" onkeydown="if(event.key==='Enter') ask()"><span onclick="ask()">➤</span></div>
+<div id="payBox" style="display:none"><p id="payInfo"></p><input id="trx" placeholder="TrxID"><input id="sender" placeholder="Apnar Number"><select id="payMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="bank">Bank</option></select><button onclick="payRequest()">Payment Request</button></div><p class="small">JS SignalCraft © 2027 - JS Eva</p></div>
+<script src="app.js"></script></body></html>
